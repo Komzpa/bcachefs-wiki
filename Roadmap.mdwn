@@ -28,9 +28,16 @@ xz decompression, not compression - hopefully we can get this added.
 
 ### Device management:
 
-We need a concept of "failure domains", and perhaps something more, for managing
-large numbers of devices with bcachefs to make sense. Currently, disks can be
-assigned labels that are essentially paths, delimited by periods, e.g.
+Failure domains are implemented (since 1.39): devices can be assigned to a
+failure domain with the per-device `failure_domain` option, representing
+shelves, chassis or racks, and replicas and erasure-coded stripes are spread
+across failure domains. `bcachefs fs failure-domains` shows each domain and
+what losing it would cost. Erasure coding treats failure domains as a hard
+constraint; replicated writes may still reuse a domain to meet the requested
+replica count.
+
+Disks can also be assigned labels that are essentially paths, delimited by
+periods, e.g.
 
   controller1.ssd.ssd1
   controller1.ssd.ssd2
@@ -42,14 +49,9 @@ This lets disks be organized into a heirarchy, and referring to any part of the
 heirarchy will include all the disks underneath that point: e.g. controller1
 would refer to the first three disks in the example.
 
-This is insufficient, though. If a user has a filesystem with 60 drives, all
-alike, we need a way to specify that some disks are on the same controller and
-that multiple replicas should not be stored on the same controller, and we also
-need a way to constrain how replicated writes are laid out. Today, in a 60
-devices filesystem with 3x replication, each allocation will be unconstrained
-which means that the failure of _any_ three devices would lead to loss of data.
-
-A feature that addresses these issues still needs to be designed.
+Failure domains address the placement problem that labels alone cannot: in a
+60-device filesystem with 3x replication, allocations are spread so that the
+failure of any _one_ failure domain does not take out every replica.
 
 ### Send and receive
 
@@ -100,6 +102,11 @@ remaining work is auditing fsck code for locking issues and adding the
 additional locking needed around normal filesystem activity.
 
 ## ZNS, SMR device support:
+
+Status: zoned-device support is in progress on master (not in the 1.40.2
+release): format support, zone layout read at mount, and sequential-zone
+writes via zone append. Sequential zones currently hold user data only, so
+metadata needs a non-zoned device.
 
 [[ZNS|https://zonedstorage.io/docs/introduction/zns]] is a technology for
 cutting out the normal normal flash translation layer (FTL), and instead

@@ -19,9 +19,6 @@
  * "Asymmetrical" compression algorithms, that support only decompression (XZ
    is a nice candidate here, and would be a very good match for some seed
    device use cases).
- * RAID-6 with parity 3 or greater - could potentially use Andrea Mazzoleni's
-   [technique][triple-parity] for generating Cauchy matrices compatible with
-   Linux' current RAID-5 and RAID-6 formats, providing a clean upgrade path.
  * "Inline" forward error correction, possibly using a fountain code like
    [RaptorQ][RFC6330].
  * Support Trusted/Encrypted kernel keyring keys, in order to take advantage
@@ -45,17 +42,11 @@
    physical devices and can be deactivated so that the physical devices can be
    detached (if all subvolumes on them are remote and deactivated) without
    unmounting the entire filesystem.
- * Per-file allocation policies - highly useful for VM disks, potential zvol
-   killer.
  * Conversion of multi-device filesystems (potentially relevant for btrfs)
    * May be possible to use the new `getfsmap` ioctl; it seems to provide
      device information, and it looks like it iterates the whole FS (perfect
      for doing a whole-FS conversion, so it may even simplify single-device
      cases).
- * A fully-explicit mount syntax that does no scanning at all, possibly with
-   a purely-userspace mount.bcachefs helper for scanning that then invokes
-   the explicit form. Allows eliminating scanning/registration from the kernel.
-   * Strawman: mount -t bcachefs bcachefs -o dev=...,dev=... /mount/point
  * Support the [`i_version` inode attribute][iversion], useful for NFSv4,
    backup tools, indexers, and other things that want to have a counter
    that updates whenever something changes about a file.
@@ -82,7 +73,6 @@
 [secdel]: https://lwn.net/Articles/462437/
 [robigalia]: https://robigalia.org
 [pannier]: https://pdfs.semanticscholar.org/fa5f/3aa6de62e126e6fe2986c70a34e4d678860b.pdf
-[triple-parity]: https://www.mail-archive.com/linux-btrfs@vger.kernel.org/msg28964.html
 [RFC6330]: https://tools.ietf.org/html/rfc6330
 [LUKS2-keyslots]: https://fosdem.org/2018/schedule/event/cryptsetup/attachments/slides/2506/export/events/attachments/cryptsetup/slides/2506/fosdem18_cryptsetup_aead.pdf#page=24
 [iversion]: https://jtlayton.wordpress.com/2016/12/16/the-inode-i_version-counter-in-linux/
